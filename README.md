@@ -1,22 +1,24 @@
 # Dashboard Stats
 
-Mini application Laravel qui affiche un tableau de bord avec des statistiques (clients, visiteurs, commandes) et un graphique.
+Mini application Laravel qui affiche un tableau de bord de statistiques, avec un graphique et la gestion complète des données (ajout, modification, suppression).
 
-Projet d'apprentissage réalisé pour découvrir Laravel : routes, vues Blade, base de données, formulaires, CRUD complet et intégration d'une librairie JavaScript.
+Projet d'apprentissage réalisé pour découvrir Laravel : routes, contrôleur, modèle Eloquent, migrations, vues Blade, validation de formulaires et Chart.js.
 
-## Aperçu
+## Fonctionnalités
 
-- La page `/dashboard` affiche des cartes de statistiques lues depuis la base de données.
-- Un graphique Chart.js représente les mêmes statistiques.
-- La page `/stats/create` permet d'ajouter une nouvelle statistique.
-- Chaque carte a un lien **Modifier** et un bouton **Supprimer** (avec confirmation).
+- Affichage des statistiques sous forme de cartes
+- Graphique en barres généré avec Chart.js
+- Ajout d'une statistique via un formulaire
+- Modification et suppression d'une statistique
+- Validation des formulaires avec messages d'erreur en français
+- Messages de confirmation après chaque action
 
 ## Technologies
 
 - PHP 8.5
 - Laravel 13
 - Blade
-- SQLite
+- SQLite / base de données Laravel
 - Chart.js
 - Laravel Herd (environnement local)
 
@@ -26,50 +28,58 @@ Projet d'apprentissage réalisé pour découvrir Laravel : routes, vues Blade, b
 git clone https://github.com/tr1p1taka/dashboard-stats.git
 cd dashboard-stats
 composer install
-npm install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
 php artisan db:seed --class=StatSeeder
+npm install
 ```
 
-Avec Laravel Herd, place le dossier dans `~/Herd` : le site est alors disponible sur `http://dashboard-stats.test/dashboard`.
+Dans le fichier `.env`, vérifiez la langue :
 
-Sans Herd, lance :
+```
+APP_LOCALE=fr
+APP_FALLBACK_LOCALE=fr
+```
+
+Avec Laravel Herd, placez le dossier dans `~/Herd` : le site est alors disponible sur `http://dashboard-stats.test/dashboard`.
+
+Sans Herd, lancez :
 
 ```bash
 php artisan serve
 ```
 
-puis ouvre `http://127.0.0.1:8000/dashboard`.
+puis ouvrez `http://127.0.0.1:8000/dashboard`.
 
 ## Routes
 
-| Méthode | URL | Action |
-|---------|-----|--------|
-| GET | `/dashboard` | Affiche les statistiques et le graphique |
+| Méthode | Adresse | Action |
+|---|---|---|
+| GET | `/dashboard` | Affiche le dashboard |
 | GET | `/stats/create` | Formulaire d'ajout |
-| POST | `/stats` | Enregistre une nouvelle statistique |
-| GET | `/stats/{id}/edit` | Formulaire de modification |
-| PUT | `/stats/{id}` | Enregistre les modifications |
-| DELETE | `/stats/{id}` | Supprime une statistique |
+| POST | `/stats` | Enregistre une statistique |
+| GET | `/stats/{stat}/edit` | Formulaire de modification |
+| PUT | `/stats/{stat}` | Enregistre la modification |
+| DELETE | `/stats/{stat}` | Supprime la statistique |
 
 ## Structure
 
-- `routes/web.php` : définition de toutes les routes
-- `resources/views/dashboard.blade.php` : cartes, boutons Modifier/Supprimer et graphique
+- `routes/web.php` : définition des routes
+- `app/Http/Controllers/StatController.php` : logique des statistiques et validation
+- `app/Models/Stat.php` : modèle Eloquent
+- `database/migrations/` : structure de la table des statistiques
+- `database/seeders/StatSeeder.php` : données de départ
+- `resources/views/dashboard.blade.php` : dashboard et graphique
 - `resources/views/stats/create.blade.php` : formulaire d'ajout
 - `resources/views/stats/edit.blade.php` : formulaire de modification
 
-## Graphique
-
-Le graphique est généré avec Chart.js dans `resources/views/dashboard.blade.php`. Les libellés et les valeurs viennent de la base de données et sont transmis à la vue. Il se met à jour après chaque ajout, modification ou suppression.
-
 ## Prochaines étapes
 
-- Déplacer la logique des routes dans un contrôleur (`StatController`)
-- Charger Chart.js via Vite au lieu du CDN
-- Ajouter d'autres types de graphiques (courbes, camemberts)
+- Ajouter l'authentification des utilisateurs
+- Mettre en place des tests automatisés
+- Améliorer le design (CSS)
+- Ajouter d'autres types de graphiques
 
 ## Auteur
 
