@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Stat;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -7,11 +8,7 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    $stats = [
-        ['label' => 'Visiteurs', 'value' => 1280],
-        ['label' => 'Inscriptions', 'value' => 342],
-        ['label' => 'Commandes', 'value' => 87],
-    ];
+    $stats = Stat::all();
 
     return view('dashboard', ['stats' => $stats]);
 });
