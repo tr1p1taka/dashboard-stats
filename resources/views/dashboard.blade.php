@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title>Dashboard</title>
-    <a href="/stats/create">+ Ajouter une statistique</a>
     <style>
         body { font-family: sans-serif; background: #f4f4f5; margin: 0; padding: 2rem; }
         h1 { margin-bottom: 1.5rem; }
@@ -15,6 +14,8 @@
 </head>
 <body>
     <h1>Dashboard</h1>
+    <a href="/stats/create">+ Ajouter une statistique</a>
+
     <div class="cards">
         @foreach ($stats as $stat)
             <div class="card">
@@ -23,5 +24,27 @@
             </div>
         @endforeach
     </div>
+
+    <div style="max-width: 600px; margin-top: 40px;">
+        <canvas id="statsChart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @json($stats->pluck('label'));
+        const values = @json($stats->pluck('value'));
+
+        new Chart(document.getElementById('statsChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Statistiques',
+                    data: values,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                }]
+            },
+        });
+    </script>
 </body>
 </html>

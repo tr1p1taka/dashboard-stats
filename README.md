@@ -1,12 +1,14 @@
 # Dashboard Stats
 
-Mini application Laravel qui affiche un tableau de bord avec des statistiques (visiteurs, inscriptions, commandes).
+Mini application Laravel qui affiche un tableau de bord avec des statistiques (clients, visiteurs, commandes) et un graphique.
 
-Projet d'apprentissage réalisé pour découvrir Laravel : routes, vues Blade, migrations, modèles et base de données.
+Projet d'apprentissage réalisé pour découvrir Laravel : routes, vues Blade, base de données, formulaires et intégration d'une librairie JavaScript.
 
 ## Aperçu
 
-La page `/dashboard` affiche trois cartes de statistiques lues dans la base de données et générées avec une boucle Blade.
+- La page `/dashboard` affiche des cartes de statistiques lues depuis la base de données.
+- Un graphique Chart.js représente les mêmes statistiques.
+- La page `/stats/create` permet d'ajouter une nouvelle statistique.
 
 ## Technologies
 
@@ -14,6 +16,7 @@ La page `/dashboard` affiche trois cartes de statistiques lues dans la base de d
 - Laravel 13
 - Blade
 - SQLite
+- Chart.js
 - Laravel Herd (environnement local)
 
 ## Installation
@@ -22,35 +25,30 @@ La page `/dashboard` affiche trois cartes de statistiques lues dans la base de d
 git clone https://github.com/tr1p1taka/dashboard-stats.git
 cd dashboard-stats
 composer install
+npm install
 cp .env.example .env
 php artisan key:generate
-npm install
 php artisan migrate
 php artisan db:seed --class=StatSeeder
 ```
 
-Avec Laravel Herd, placez le dossier dans `~/Herd` : le site est alors disponible sur `http://dashboard-stats.test/dashboard`.
-
-Sans Herd, lancez :
-
-```bash
-php artisan serve
-```
-
-puis ouvrez `http://127.0.0.1:8000/dashboard`.
+Puis ouvre `http://dashboard-stats.test/dashboard` dans ton navigateur (avec Laravel Herd).
 
 ## Structure
 
-- `routes/web.php` : définition de la route `/dashboard`
-- `app/Models/Stat.php` : modèle qui représente une statistique
-- `database/migrations/` : création de la table `stats`
-- `database/seeders/StatSeeder.php` : données de départ
-- `resources/views/dashboard.blade.php` : vue qui affiche les statistiques
+- `routes/web.php` : définition des routes `/dashboard` et `/stats/create`
+- `resources/views/dashboard.blade.php` : vue qui affiche les cartes et le graphique
+- `resources/views/stats/create.blade.php` : formulaire d'ajout d'une statistique
+
+## Graphique
+
+Le graphique est généré avec Chart.js dans `resources/views/dashboard.blade.php`. Les libellés et valeurs sont transmis à la vue depuis la base de données.
 
 ## Prochaines étapes
 
-- Ajouter un formulaire pour créer de nouvelles statistiques
-- Ajouter un graphique avec Chart.js
+- Ajouter la modification et la suppression de statistiques
+- Charger Chart.js via Vite au lieu du CDN
+- Ajouter des graphiques supplémentaires (courbes, camemberts)
 
 ## Auteur
 
