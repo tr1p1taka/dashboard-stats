@@ -6,10 +6,13 @@
     <style>
         body { font-family: sans-serif; background: #f4f4f5; margin: 0; padding: 2rem; }
         h1 { margin-bottom: 1.5rem; }
-        .cards { display: flex; gap: 1rem; }
+        .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
         .card { background: white; padding: 1.5rem; border-radius: 8px; min-width: 160px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
         .value { font-size: 2rem; font-weight: bold; }
         .label { color: #666; }
+        .actions { display: flex; gap: .75rem; align-items: center; margin-top: 1rem; }
+        .actions form { margin: 0; }
+        .actions button { background: none; border: none; color: #dc2626; cursor: pointer; padding: 0; font-size: 1rem; }
     </style>
 </head>
 <body>
@@ -19,8 +22,18 @@
     <div class="cards">
         @foreach ($stats as $stat)
             <div class="card">
-                <div class="value">{{ $stat['value'] }}</div>
-                <div class="label">{{ $stat['label'] }}</div>
+                <div class="value">{{ $stat->value }}</div>
+                <div class="label">{{ $stat->label }}</div>
+
+                <div class="actions">
+                    <a href="/stats/{{ $stat->id }}/edit">Modifier</a>
+
+                    <form method="POST" action="/stats/{{ $stat->id }}" onsubmit="return confirm('Supprimer cette statistique ?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">Supprimer</button>
+                    </form>
+                </div>
             </div>
         @endforeach
     </div>
