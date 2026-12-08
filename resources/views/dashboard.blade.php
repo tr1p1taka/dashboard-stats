@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Dashboard</title>
     <style>
         body { font-family: sans-serif; background: #f4f4f5; margin: 0; padding: 2rem; }
@@ -18,29 +19,16 @@
 </head>
 <body>
     <h1>Dashboard</h1>
-    @if (session('success'))
-        <div class="alert">{{ session('success') }}</div>
-    @endif
-    <a href="/stats/create">+ Ajouter une statistique</a>
+    <div id="message"></div>
 
-    <div class="cards">
-        @foreach ($stats as $stat)
-            <div class="card">
-                <div class="value">{{ $stat->value }}</div>
-                <div class="label">{{ $stat->label }}</div>
+    <form id="addForm" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <input type="text" id="label" placeholder="Libellé" required>
+        <input type="number" id="value" placeholder="Valeur" min="0" required>
+        <button type="submit">Ajouter</button>
+    </form>
+    <div id="error" style="color:#dc2626;"></div>
 
-                <div class="actions">
-                    <a href="/stats/{{ $stat->id }}/edit">Modifier</a>
-
-                    <form method="POST" action="/stats/{{ $stat->id }}" onsubmit="return confirm('Supprimer cette statistique ?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit">Supprimer</button>
-                    </form>
-                </div>
-            </div>
-        @endforeach
-    </div>
+    <div class="cards" id="cards"></div>
 
     <div style="max-width: 600px; margin-top: 40px;">
         <canvas id="statsChart"></canvas>
@@ -48,20 +36,110 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const labels = @json($stats->pluck('label'));
-        const values = @json($stats->pluck('value'));
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrf,
+        };
 
-        new Chart(document.getElementById('statsChart'), {
+        const chart = new Chart(document.getElementById('statsChart'), {
             type: 'bar',
             data: {
-                labels: labels,
+                labels: [],
                 datasets: [{
                     label: 'Statistiques',
-                    data: values,
+                    data: [],
                     backgroundColor: 'rgba(54, 162, 235, 0.6)',
                 }]
             },
         });
+
+        function showMessage(text) {
+            const box = document.getElementById('message');
+            box.innerHTML = '<div class="alert"></div>';
+            box.firstChild.textContent = text;
+            setTimeout(() => box.innerHTML = '', 3000);
+        }
+
+        function render(stats) {
+            const cards = document.getElementById('cards');
+            cards.innerHTML = '';
+
+            stats.forEach(stat => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const value = document.createElement('div');
+                value.className = 'value';
+                value.textContent = stat.value;
+
+                const label = document.createElement('div');
+                label.className = 'label';
+                label.textContent = stat.label;
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const edit = document.createElement('a');
+                edit.href = '/stats/' + stat.id + '/edit';
+                edit.textContent = 'Modifier';
+
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.textContent = 'Supprimer';
+                del.style.cssText = 'background:none;border:none;color:#dc2626;cursor:pointer;padding:0;font-size:1rem;';
+                del.addEventListener('click', () => deleteStat(stat.id));
+
+                actions.append(edit, del);
+                card.append(value, label, actions);
+                cards.append(card);
+            });
+
+            chart.data.labels = stats.map(s => s.label);
+            chart.data.datasets[0].data = stats.map(s => s.value);
+            chart.update();
+        }
+
+        async function loadStats() {
+            const response = await fetch('/stats/data', { headers });
+            render(await response.json());
+        }
+
+        async function deleteStat(id) {
+            if (!confirm('Supprimer cette statistique ?')) return;
+            await fetch('/stats/' + id, { method: 'DELETE', headers });
+            showMessage('Statistique supprimée 🗑️');
+            loadStats();
+        }
+
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const error = document.getElementById('error');
+            error.textContent = '';
+
+            const response = await fetch('/stats', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    label: document.getElementById('label').value,
+                    value: document.getElementById('value').value,
+                }),
+            });
+
+            if (response.status === 422) {
+                const data = await response.json();
+                error.textContent = Object.values(data.errors).flat().join(' ');
+                return;
+            }
+
+            e.target.reset();
+            showMessage('Statistique ajoutée ✅');
+            loadStats();
+        });
+
+        loadStats();
     </script>
 </body>
-</html>
+</html>    
+    

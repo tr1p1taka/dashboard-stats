@@ -32,7 +32,11 @@ class StatController extends Controller
             'value' => 'valeur',
         ]);
 
-        Stat::create($validated);
+        $stat = Stat::create($validated);
+
+        if ($request->expectsJson()) {
+            return response()->json($stat, 201);
+        }
 
         return redirect('/dashboard')->with('success', 'Statistique ajoutée ✅');
     }
@@ -60,10 +64,20 @@ class StatController extends Controller
     }
 
     // Supprime une statistique
-    public function destroy(Stat $stat)
+    public function destroy(Request $request, Stat $stat)
     {
         $stat->delete();
 
+        if ($request->expectsJson()) {
+            return response()->json(['deleted' => true]);
+        }
+
         return redirect('/dashboard')->with('success', 'Statistique supprimée 🗑️');
+    }
+
+
+    public function data()
+    {
+        return response()->json(Stat::all(['id', 'label', 'value']));
     }
 }
