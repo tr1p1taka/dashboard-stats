@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Dashboard</title>
+    <a href="/stats/create">+ Ajouter une statistique</a>
     <style>
         body { font-family: sans-serif; background: #f4f4f5; margin: 0; padding: 2rem; }
         h1 { margin-bottom: 1.5rem; }
