@@ -20,7 +20,7 @@ Projet d'apprentissage réalisé pour découvrir Laravel : routes, contrôleur, 
 - Laravel 13
 - Blade
 - JavaScript (fetch, JSON)
-- SQLite / base de données Laravel
+- MariaDB
 - Chart.js
 - Laravel Herd (environnement local)
 
@@ -32,28 +32,32 @@ cd dashboard-stats
 composer install
 cp .env.example .env
 php artisan key:generate
+npm install
+Configuration de la base de données
+Dans le fichier .env, configurez la connexion MariaDB :
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=dashboard
+DB_USERNAME=root
+DB_PASSWORD=votre_mot_de_passe
+Créez la base de données une seule fois dans MariaDB :
+CREATE DATABASE dashboard CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+Migrations et données de départ
+php artisan config:clear
 php artisan migrate
 php artisan db:seed --class=StatSeeder
-npm install
-```
-
-Dans le fichier `.env`, vérifiez la langue :
-
-```
+Dans le fichier .env, vérifiez la langue :
 APP_LOCALE=fr
 APP_FALLBACK_LOCALE=fr
-```
-
-Avec Laravel Herd, placez le dossier dans `~/Herd` : le site est alors disponible sur `http://dashboard-stats.test/dashboard`.
-
+Lancer le projet
+Avec Laravel Herd, placez le dossier dans ~/Herd : le site est alors disponible sur http://dashboard-stats.test/dashboard.
 Sans Herd, lancez :
-
-```bash
 php artisan serve
-```
+puis ouvrez http://127.0.0.1:8000/dashboard.
 
-puis ouvrez `http://127.0.0.1:8000/dashboard`.
 
+```markdown
 ## Routes
 
 | Méthode | Adresse | Action |
