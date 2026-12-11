@@ -47,7 +47,7 @@ class StatController extends Controller
         return view('stats.edit', ['stat' => $stat]);
     }
 
-    // Enregistre les modifications
+    // Enregistre les modifications (HTML ou JSON)
     public function update(Request $request, Stat $stat)
     {
         $validated = $request->validate([
@@ -59,6 +59,10 @@ class StatController extends Controller
         ]);
 
         $stat->update($validated);
+
+        if ($request->expectsJson()) {
+            return response()->json($stat);
+        }
 
         return redirect('/dashboard')->with('success', 'Statistique modifiée ✅');
     }
@@ -75,7 +79,7 @@ class StatController extends Controller
         return redirect('/dashboard')->with('success', 'Statistique supprimée 🗑️');
     }
 
-
+    // Renvoie les statistiques en JSON pour le dashboard
     public function data()
     {
         return response()->json(Stat::all(['id', 'label', 'value']));

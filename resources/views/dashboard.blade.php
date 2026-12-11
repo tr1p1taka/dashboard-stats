@@ -106,9 +106,11 @@
                     const actions = document.createElement('div');
                     actions.className = 'actions';
 
-                    const edit = document.createElement('a');
-                    edit.href = '/stats/' + stat.id + '/edit';
-                    edit.textContent = 'Modifier';
+const edit = document.createElement('button');
+edit.type = 'button';
+edit.textContent = 'Modifier';
+edit.style.cssText = 'background:none;border:none;color:#2563eb;cursor:pointer;padding:0;font-size:1rem;';
+edit.addEventListener('click', () => editStat(card, stat));
 
                     const del = document.createElement('button');
                     del.type = 'button';
@@ -139,7 +141,58 @@
             showMessage('Statistique supprimée 🗑️');
             loadStats();
         }
+function editStat(card, stat) {
+    card.innerHTML = '';
 
+    const labelInput = document.createElement('input');
+    labelInput.type = 'text';
+    labelInput.value = stat.label;
+
+    const valueInput = document.createElement('input');
+    valueInput.type = 'number';
+    valueInput.min = 0;
+    valueInput.value = stat.value;
+
+    const errorBox = document.createElement('div');
+    errorBox.style.color = '#dc2626';
+
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.textContent = 'Enregistrer';
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Annuler';
+    cancel.addEventListener('click', loadStats);
+
+    save.addEventListener('click', async () => {
+        errorBox.textContent = '';
+
+        const response = await fetch('/stats/' + stat.id, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({
+                label: labelInput.value,
+                value: valueInput.value,
+            }),
+        });
+
+        if (response.status === 422) {
+            const data = await response.json();
+            errorBox.textContent = Object.values(data.errors).flat().join(' ');
+            return;
+        }
+
+        showMessage('Statistique modifiée ✏️');
+        loadStats();
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(save, cancel);
+
+    card.append(labelInput, valueInput, errorBox, actions);
+}
         const addForm = document.getElementById('addForm');
         if (addForm) {
             addForm.addEventListener('submit', async (e) => {
