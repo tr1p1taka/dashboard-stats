@@ -18,15 +18,36 @@
     </style>
 </head>
 <body>
+    <div style="text-align: right; margin-bottom: 15px;">
+        @auth
+            <span>Connecté : <strong>{{ auth()->user()->name }}</strong></span>
+            <form action="{{ route('logout') }}" method="POST" style="display:inline; margin-left: 10px;">
+                @csrf
+                <button type="submit">Se déconnecter</button>
+            </form>
+        @endauth
+
+        @guest
+            <a href="{{ route('login') }}">Connexion Admin</a>
+        @endguest
+    </div>
+
     <h1>Dashboard</h1>
+
+    @if (session('success'))
+        <div class="alert">{{ session('success') }}</div>
+    @endif
+
     <div id="message"></div>
 
-    <form id="addForm" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
-        <input type="text" id="label" placeholder="Libellé" required>
-        <input type="number" id="value" placeholder="Valeur" min="0" required>
-        <button type="submit">Ajouter</button>
-    </form>
-    <div id="error" style="color:#dc2626;"></div>
+    @auth
+        <form id="addForm" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <input type="text" id="label" placeholder="Libellé" required>
+            <input type="number" id="value" placeholder="Valeur" min="0" required>
+            <button type="submit">Ajouter</button>
+        </form>
+        <div id="error" style="color:#dc2626;"></div>
+    @endauth
 
     <div class="cards" id="cards"></div>
 
@@ -36,6 +57,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        const isAuthenticated = @json(auth()->check());
         const csrf = document.querySelector('meta[name="csrf-token"]').content;
         const headers = {
             'Content-Type': 'application/json',
@@ -78,21 +100,26 @@
                 label.className = 'label';
                 label.textContent = stat.label;
 
-                const actions = document.createElement('div');
-                actions.className = 'actions';
+                card.append(value, label);
 
-                const edit = document.createElement('a');
-                edit.href = '/stats/' + stat.id + '/edit';
-                edit.textContent = 'Modifier';
+                if (isAuthenticated) {
+                    const actions = document.createElement('div');
+                    actions.className = 'actions';
 
-                const del = document.createElement('button');
-                del.type = 'button';
-                del.textContent = 'Supprimer';
-                del.style.cssText = 'background:none;border:none;color:#dc2626;cursor:pointer;padding:0;font-size:1rem;';
-                del.addEventListener('click', () => deleteStat(stat.id));
+                    const edit = document.createElement('a');
+                    edit.href = '/stats/' + stat.id + '/edit';
+                    edit.textContent = 'Modifier';
 
-                actions.append(edit, del);
-                card.append(value, label, actions);
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.textContent = 'Supprimer';
+                    del.style.cssText = 'background:none;border:none;color:#dc2626;cursor:pointer;padding:0;font-size:1rem;';
+                    del.addEventListener('click', () => deleteStat(stat.id));
+
+                    actions.append(edit, del);
+                    card.append(actions);
+                }
+
                 cards.append(card);
             });
 
@@ -113,33 +140,35 @@
             loadStats();
         }
 
-        document.getElementById('addForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const error = document.getElementById('error');
-            error.textContent = '';
+        const addForm = document.getElementById('addForm');
+        if (addForm) {
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const error = document.getElementById('error');
+                error.textContent = '';
 
-            const response = await fetch('/stats', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({
-                    label: document.getElementById('label').value,
-                    value: document.getElementById('value').value,
-                }),
+                const response = await fetch('/stats', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        label: document.getElementById('label').value,
+                        value: document.getElementById('value').value,
+                    }),
+                });
+
+                if (response.status === 422) {
+                    const data = await response.json();
+                    error.textContent = Object.values(data.errors).flat().join(' ');
+                    return;
+                }
+
+                e.target.reset();
+                showMessage('Statistique ajoutée ✅');
+                loadStats();
             });
-
-            if (response.status === 422) {
-                const data = await response.json();
-                error.textContent = Object.values(data.errors).flat().join(' ');
-                return;
-            }
-
-            e.target.reset();
-            showMessage('Statistique ajoutée ✅');
-            loadStats();
-        });
+        }
 
         loadStats();
     </script>
 </body>
-</html>    
-    
+</html>
