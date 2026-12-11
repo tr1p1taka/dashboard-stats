@@ -7,7 +7,7 @@ Projet d'apprentissage réalisé pour découvrir Laravel : routes, contrôleurs,
 ## Fonctionnalités
 
 - Affichage des statistiques sous forme de cartes
-- Graphique en barres généré avec Chart.js
+- Graphique Chart.js avec choix du type (barres, courbe, camembert, anneau, aire polaire, radar), mémorisé dans le navigateur
 - Authentification administrateur (connexion / déconnexion) pour protéger l'ajout, la modification et la suppression
 - Ajout, modification et suppression de statistiques sans rechargement de page (fetch + JSON)
 - Modification en ligne : le bouton « Modifier » transforme la carte en formulaire directement sur le dashboard, sans quitter la page
@@ -53,52 +53,27 @@ Créez la base de données une seule fois dans MariaDB :
 
     CREATE DATABASE dashboard CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-### Migrations et données de départ
+Lancez les migrations et les seeders :
 
-    php artisan config:clear
-    php artisan migrate
-    php artisan db:seed
-    php artisan db:seed --class=StatSeeder
+    php artisan migrate --seed
 
-Dans le fichier `.env`, vérifiez la langue :
+### Compte administrateur par défaut
 
-    APP_LOCALE=fr
-    APP_FALLBACK_LOCALE=fr
+Le seeder crée un compte administrateur de démonstration :
 
-### Lancer le projet
+- Email : `admin@example.com`
+- Mot de passe : `password123`
 
-Avec Laravel Herd, placez le dossier dans `~/Herd` : le site est alors disponible sur `http://dashboard-stats.test/dashboard`.
+## Tests
 
-Sans Herd, lancez :
+Le projet inclut 6 tests automatisés (`tests/Feature/StatsTest.php`) :
 
-    php artisan serve
-
-puis ouvrez `http://127.0.0.1:8000/dashboard`.
-
-## Compte Administrateur (démo)
-
-Après avoir exécuté `php artisan db:seed`, un compte administrateur est disponible pour pouvoir ajouter, modifier ou supprimer des statistiques :
-
-- **Email** : `admin@example.com`
-- **Mot de passe** : `password123`
-
-## Utilisation
-
-1. Ouvrir le dashboard : les statistiques et le graphique sont visibles par tout le monde.
-2. Cliquer sur « Connexion Admin » et se connecter avec le compte de démo.
-3. **Ajouter** : remplir le libellé et la valeur, puis cliquer sur « Ajouter ».
-4. **Modifier** : cliquer sur « Modifier » sur une carte, changer les valeurs, puis valider. La carte et le graphique se mettent à jour instantanément, sans rechargement de la page.
-5. **Supprimer** : cliquer sur « Supprimer » sur une carte.
-
-## Tests automatisés
-
-Le projet contient 6 tests fonctionnels (`tests/Feature/StatsTest.php`) qui vérifient :
-
-- l'affichage du dashboard
-- la création d'une statistique (utilisateur connecté)
-- la modification d'une statistique (réponse classique et réponse JSON utilisée par la modification en ligne)
-- la suppression d'une statistique
-- l'interdiction de modifier les données pour un visiteur non connecté
+- Affichage de la page du dashboard
+- Création d'une statistique par un utilisateur connecté
+- Modification d'une statistique par un utilisateur connecté
+- Suppression d'une statistique par un utilisateur connecté
+- Réponse JSON lors de la modification d'une statistique
+- Blocage de la création, modification et suppression pour un visiteur non connecté
 
 Pour lancer les tests :
 
@@ -129,15 +104,10 @@ Les tests utilisent `RefreshDatabase` : pensez à utiliser une base de données 
 - `database/factories/StatFactory.php` : génération de statistiques pour les tests
 - `database/seeders/DatabaseSeeder.php` : création du compte administrateur par défaut
 - `database/seeders/StatSeeder.php` : données de statistiques de départ
-- `resources/views/dashboard.blade.php` : dashboard dynamique, graphique et modification en ligne
+- `resources/views/dashboard.blade.php` : dashboard dynamique, graphique multi-types et modification en ligne
 - `resources/views/auth/login.blade.php` : formulaire de connexion administrateur
 - `tests/Feature/StatsTest.php` : tests automatisés du CRUD et de la protection par authentification
 
 ## Prochaines étapes
 
 - Rafraîchir automatiquement le dashboard à intervalle régulier
-- Ajouter d'autres types de graphiques
-
-## Auteur
-
-Minh SOUPPAYA

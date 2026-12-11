@@ -52,6 +52,15 @@
     <div class="cards" id="cards"></div>
 
     <div style="max-width: 600px; margin-top: 40px;">
+        <label for="chartType">Type de graphique :</label>
+        <select id="chartType">
+            <option value="bar">Barres</option>
+            <option value="line">Courbe</option>
+            <option value="pie">Camembert</option>
+            <option value="doughnut">Anneau</option>
+            <option value="polarArea">Aire polaire</option>
+            <option value="radar">Radar</option>
+        </select>
         <canvas id="statsChart"></canvas>
     </div>
 
@@ -65,16 +74,41 @@
             'X-CSRF-TOKEN': csrf,
         };
 
-        const chart = new Chart(document.getElementById('statsChart'), {
-            type: 'bar',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Statistiques',
-                    data: [],
-                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                }]
-            },
+        const palette = [
+            '#36a2eb', '#ff6384', '#ffcd56', '#4bc0c0', '#9966ff',
+            '#ff9f40', '#2ecc71', '#e74c3c', '#8e44ad', '#16a085',
+        ];
+
+        let chart = null;
+        let currentStats = [];
+        const savedType = localStorage.getItem('chartType') || 'bar';
+        document.getElementById('chartType').value = savedType;
+
+        function buildChart(type) {
+            if (chart) chart.destroy();
+
+            const multiColor = ['pie', 'doughnut', 'polarArea'].includes(type);
+            const colors = currentStats.map((_, i) => palette[i % palette.length]);
+
+            chart = new Chart(document.getElementById('statsChart'), {
+                type: type,
+                data: {
+                    labels: currentStats.map(s => s.label),
+                    datasets: [{
+                        label: 'Statistiques',
+                        data: currentStats.map(s => s.value),
+                        backgroundColor: multiColor ? colors : 'rgba(54, 162, 235, 0.6)',
+                        borderColor: multiColor ? '#ffffff' : 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1,
+                        fill: type === 'radar',
+                    }]
+                },
+            });
+        }
+
+        document.getElementById('chartType').addEventListener('change', (e) => {
+            localStorage.setItem('chartType', e.target.value);
+            buildChart(e.target.value);
         });
 
         function showMessage(text) {
@@ -125,9 +159,8 @@ edit.addEventListener('click', () => editStat(card, stat));
                 cards.append(card);
             });
 
-            chart.data.labels = stats.map(s => s.label);
-            chart.data.datasets[0].data = stats.map(s => s.value);
-            chart.update();
+            currentStats = stats;
+            buildChart(document.getElementById('chartType').value);
         }
 
         async function loadStats() {
