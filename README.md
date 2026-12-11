@@ -107,7 +107,3 @@ Les tests utilisent `RefreshDatabase` : pensez à utiliser une base de données 
 - `resources/views/dashboard.blade.php` : dashboard dynamique, graphique multi-types et modification en ligne
 - `resources/views/auth/login.blade.php` : formulaire de connexion administrateur
 - `tests/Feature/StatsTest.php` : tests automatisés du CRUD et de la protection par authentification
-
-## Prochaines étapes
-
-- Rafraîchir automatiquement le dashboard à intervalle régulier
