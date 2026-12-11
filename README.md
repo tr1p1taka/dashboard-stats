@@ -1,6 +1,6 @@
 # Dashboard Stats
 
-Mini application Laravel qui affiche un tableau de bord de statistiques, avec un graphique mis à jour en direct, une authentification administrateur et la gestion complète des données (ajout, modification, suppression).
+Mini application Laravel qui affiche un tableau de bord de statistiques, avec un graphique mis à jour en direct, une authentification administrateur et la gestion complète des données (ajout, modification, suppression), le tout sans rechargement de page.
 
 Projet d'apprentissage réalisé pour découvrir Laravel : routes, contrôleurs, authentification, modèle Eloquent, migrations, seeders, factories, vues Blade, validation de formulaires, tests automatisés, Chart.js et requêtes `fetch` en JSON.
 
@@ -9,10 +9,10 @@ Projet d'apprentissage réalisé pour découvrir Laravel : routes, contrôleurs,
 - Affichage des statistiques sous forme de cartes
 - Graphique en barres généré avec Chart.js
 - Authentification administrateur (connexion / déconnexion) pour protéger l'ajout, la modification et la suppression
-- Ajout et suppression de statistiques sans rechargement de page (fetch + JSON)
+- Ajout, modification et suppression de statistiques sans rechargement de page (fetch + JSON)
+- Modification en ligne : le bouton « Modifier » transforme la carte en formulaire directement sur le dashboard, sans quitter la page
 - Graphique et cartes mis à jour en temps réel après chaque action
-- Modification d'une statistique via un formulaire dédié
-- Validation des formulaires avec messages d'erreur en français
+- Validation des formulaires avec messages d'erreur en français (côté serveur et côté client)
 - Messages de confirmation après chaque action
 - Tests automatisés (Feature tests avec PHPUnit)
 
@@ -82,13 +82,29 @@ Après avoir exécuté `php artisan db:seed`, un compte administrateur est dispo
 - **Email** : `admin@example.com`
 - **Mot de passe** : `password123`
 
+## Utilisation
+
+1. Ouvrir le dashboard : les statistiques et le graphique sont visibles par tout le monde.
+2. Cliquer sur « Connexion Admin » et se connecter avec le compte de démo.
+3. **Ajouter** : remplir le libellé et la valeur, puis cliquer sur « Ajouter ».
+4. **Modifier** : cliquer sur « Modifier » sur une carte, changer les valeurs, puis valider. La carte et le graphique se mettent à jour instantanément, sans rechargement de la page.
+5. **Supprimer** : cliquer sur « Supprimer » sur une carte.
+
 ## Tests automatisés
 
-Le projet contient des tests fonctionnels (`tests/Feature/StatsTest.php`) qui vérifient l'affichage du dashboard, la création, la validation, la modification et la suppression de statistiques.
+Le projet contient 6 tests fonctionnels (`tests/Feature/StatsTest.php`) qui vérifient :
+
+- l'affichage du dashboard
+- la création d'une statistique (utilisateur connecté)
+- la modification d'une statistique (réponse classique et réponse JSON utilisée par la modification en ligne)
+- la suppression d'une statistique
+- l'interdiction de modifier les données pour un visiteur non connecté
 
 Pour lancer les tests :
 
     php artisan test
+
+Les tests utilisent `RefreshDatabase` : pensez à utiliser une base de données de test distincte de la base de développement.
 
 ## Routes
 
@@ -99,10 +115,8 @@ Pour lancer les tests :
 | GET | `/login` | Formulaire de connexion admin | Public |
 | POST | `/login` | Authentifie l'administrateur | Public |
 | POST | `/logout` | Déconnecte l'administrateur | Authentifié |
-| GET | `/stats/create` | Formulaire d'ajout | Authentifié |
 | POST | `/stats` | Enregistre une statistique (HTML ou JSON) | Authentifié |
-| GET | `/stats/{stat}/edit` | Formulaire de modification | Authentifié |
-| PUT | `/stats/{stat}` | Enregistre la modification | Authentifié |
+| PUT | `/stats/{stat}` | Modifie une statistique (HTML ou JSON, utilisé par la modification en ligne) | Authentifié |
 | DELETE | `/stats/{stat}` | Supprime la statistique (HTML ou JSON) | Authentifié |
 
 ## Structure
@@ -115,14 +129,15 @@ Pour lancer les tests :
 - `database/factories/StatFactory.php` : génération de statistiques pour les tests
 - `database/seeders/DatabaseSeeder.php` : création du compte administrateur par défaut
 - `database/seeders/StatSeeder.php` : données de statistiques de départ
-- `resources/views/dashboard.blade.php` : dashboard dynamique et graphique
+- `resources/views/dashboard.blade.php` : dashboard dynamique, graphique et modification en ligne
 - `resources/views/auth/login.blade.php` : formulaire de connexion administrateur
-- `resources/views/stats/create.blade.php` : formulaire d'ajout
-- `resources/views/stats/edit.blade.php` : formulaire de modification
-- `tests/Feature/StatsTest.php` : tests automatisés du CRUD et de la validation
+- `tests/Feature/StatsTest.php` : tests automatisés du CRUD et de la protection par authentification
 
 ## Prochaines étapes
 
-- Modifier une statistique directement depuis le dashboard sans quitter la page
 - Rafraîchir automatiquement le dashboard à intervalle régulier
 - Ajouter d'autres types de graphiques
+
+## Auteur
+
+Minh SOUPPAYA
